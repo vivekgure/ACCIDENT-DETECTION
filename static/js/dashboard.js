@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
     overview: document.getElementById("view-overview"),
     monitoring: document.getElementById("view-monitoring"),
     incidents: document.getElementById("view-incidents"),
+    patent: document.getElementById("view-patent"),
   };
   const ctaLaunch = document.getElementById("cta-launch");
   const ctaExplore = document.getElementById("cta-explore");
@@ -287,6 +288,19 @@ document.addEventListener("DOMContentLoaded", () => {
   navTabs.forEach((tab) => {
     tab.addEventListener("click", () => switchView(tab.dataset.view));
   });
+
+  function applyHashRoute() {
+    const h = (window.location.hash || "").toLowerCase();
+    if (h === "#patent-portal" || h === "#metrics" || h === "#patent") {
+      switchView("patent");
+    } else if (h === "#monitoring") {
+      switchView("monitoring");
+    } else if (h === "#incidents") {
+      switchView("incidents");
+    }
+  }
+  window.addEventListener("hashchange", applyHashRoute);
+  applyHashRoute();
 
   if (ctaLaunch) {
     ctaLaunch.addEventListener("click", () => {

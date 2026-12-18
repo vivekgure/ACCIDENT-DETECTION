@@ -27,6 +27,7 @@
         <button type="button" class="nav-tab" data-view="incidents" id="nav-incidents">
           Incidents <span class="nav-count" id="nav-incident-count">0</span>
         </button>
+        <button type="button" class="nav-tab" data-view="patent" id="nav-patent">Metrics &amp; Patent</button>
       </nav>
 
       <div class="header-status">
@@ -390,6 +391,239 @@
         </div>
       </div>
     </section>
+    <!-- ================================================================
+         VIEW 4: PATENT & RESEARCH METRICS CALCULATOR PORTAL
+         ================================================================ -->
+    <section id="view-patent" class="view-section" aria-label="Patent and engineering metrics calculator">
+      <div class="container dashboard-container">
+        <div class="surface panel-card">
+          <div class="panel-head incidents-head">
+            <div>
+              <h2>Patent &amp; Research Metrics Calculator</h2>
+              <p class="panel-sub">Compute AURA-VISION kinematic, latency, temporal validation, confusion-matrix, and 4-tier collision risk values for academic papers and patent specifications.</p>
+            </div>
+            <div class="incident-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="pm-btn-import-live">Import System Telemetry</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="pm-btn-load-sample">Load Worked Example</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="pm-btn-export-json">Export JSON</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="pm-btn-export-csv">Export CSV</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="pm-btn-export-md">Export Markdown</button>
+            </div>
+          </div>
+          <p class="panel-sub" id="pm-status-note">Ready. Edit any parameter below or import measured values from the live/demo engine.</p>
+        </div>
+
+        <div class="pm-grid">
+          <!-- Inputs Column -->
+          <div class="pm-column">
+            <div class="surface panel-card">
+              <div class="panel-head">
+                <h2>1. Timing &amp; Kinematic Inputs (A – G)</h2>
+                <span class="meta-label">Real-time parameters</span>
+              </div>
+              <div class="pm-fields">
+                <div class="field">
+                  <label for="pm-fps">Processing Frame Rate (FPS)</label>
+                  <input type="number" id="pm-fps" class="select-input tabular" value="27.6" step="0.1" min="0.1">
+                </div>
+                <div class="field">
+                  <label for="pm-n-frames">Temporal Confirmation Frames (N)</label>
+                  <input type="number" id="pm-n-frames" class="select-input tabular" value="3" step="1" min="1">
+                </div>
+                <div class="field">
+                  <label for="pm-t-inf">Inference Latency T_inference (ms)</label>
+                  <input type="number" id="pm-t-inf" class="select-input tabular" value="36.3" step="0.1" min="0">
+                </div>
+                <div class="field">
+                  <label for="pm-t-comm">Alert / Reporting Delay T_comm (ms)</label>
+                  <input type="number" id="pm-t-comm" class="select-input tabular" value="12.0" step="0.1" min="0">
+                </div>
+                <div class="field">
+                  <label for="pm-x-prev">Previous Center X_{t-1} (px)</label>
+                  <input type="number" id="pm-x-prev" class="select-input tabular" value="446" step="1">
+                </div>
+                <div class="field">
+                  <label for="pm-y-prev">Previous Center Y_{t-1} (px)</label>
+                  <input type="number" id="pm-y-prev" class="select-input tabular" value="270" step="1">
+                </div>
+                <div class="field">
+                  <label for="pm-x-curr">Current Center X_t (px)</label>
+                  <input type="number" id="pm-x-curr" class="select-input tabular" value="461" step="1">
+                </div>
+                <div class="field">
+                  <label for="pm-y-curr">Current Center Y_t (px)</label>
+                  <input type="number" id="pm-y-curr" class="select-input tabular" value="268" step="1">
+                </div>
+                <div class="field">
+                  <label for="pm-v-prev">Previous Speed v_{t-1} (px/s)</label>
+                  <input type="number" id="pm-v-prev" class="select-input tabular" value="1026" step="1" min="0">
+                </div>
+                <div class="field">
+                  <label for="pm-v-curr">Current Speed v_t (px/s)</label>
+                  <input type="number" id="pm-v-curr" class="select-input tabular" value="386" step="1" min="0">
+                </div>
+                <div class="field">
+                  <label for="pm-theta-exp">Expected Heading (deg)</label>
+                  <input type="number" id="pm-theta-exp" class="select-input tabular" value="180" step="1" min="0" max="360">
+                </div>
+                <div class="field">
+                  <label for="pm-theta-obs">Observed Heading (deg)</label>
+                  <input type="number" id="pm-theta-obs" class="select-input tabular" value="232" step="1" min="0" max="360">
+                </div>
+              </div>
+            </div>
+
+            <div class="surface panel-card">
+              <div class="panel-head">
+                <h2>2. Experimental Confusion Matrix (H – I)</h2>
+                <span class="meta-label">Clip / Event counts</span>
+              </div>
+              <div class="pm-fields">
+                <div class="field">
+                  <label for="pm-tp">True Positives (TP)</label>
+                  <input type="number" id="pm-tp" class="select-input tabular" value="18" step="1" min="0">
+                </div>
+                <div class="field">
+                  <label for="pm-tn">True Negatives (TN)</label>
+                  <input type="number" id="pm-tn" class="select-input tabular" value="40" step="1" min="0">
+                </div>
+                <div class="field">
+                  <label for="pm-fp">False Positives (FP)</label>
+                  <input type="number" id="pm-fp" class="select-input tabular" value="1" step="1" min="0">
+                </div>
+                <div class="field">
+                  <label for="pm-fn">False Negatives (FN)</label>
+                  <input type="number" id="pm-fn" class="select-input tabular" value="1" step="1" min="0">
+                </div>
+              </div>
+            </div>
+
+            <div class="surface panel-card">
+              <div class="panel-head">
+                <h2>3. 4-Tier Risk Fusion Simulator</h2>
+                <span class="meta-label">AURA-VISION heuristic weights</span>
+              </div>
+              <div class="pm-fields">
+                <div class="field">
+                  <label for="pm-iou">Bounding-Box IoU (0.00 – 1.00)</label>
+                  <input type="number" id="pm-iou" class="select-input tabular" value="0.22" step="0.01" min="0" max="1">
+                </div>
+                <div class="field">
+                  <label for="pm-decel">Deceleration Shockwave (px/frame)</label>
+                  <input type="number" id="pm-decel" class="select-input tabular" value="11.5" step="0.5" min="0">
+                </div>
+                <div class="field">
+                  <label for="pm-angle-dev">Heading Deflection (deg)</label>
+                  <input type="number" id="pm-angle-dev" class="select-input tabular" value="52" step="1" min="0" max="180">
+                </div>
+                <div class="field pm-check-field">
+                  <label for="pm-stopped">Post-Impact Stoppage</label>
+                  <input type="checkbox" id="pm-stopped" class="checkbox-input" checked>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Computed Outputs Column -->
+          <div class="pm-column">
+            <div class="surface panel-card">
+              <div class="panel-head">
+                <h2>Computed Kinematic &amp; Timing Values</h2>
+                <span class="meta-label">Formulas A – G</span>
+              </div>
+              <div class="pm-results-grid">
+                <div class="metric-cell">
+                  <span class="metric-label">A. Frame Processing Time (T_f = 1/FPS)</span>
+                  <strong class="metric-val accent tabular" id="pm-out-tf">—</strong>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">Step Interval (Δt)</span>
+                  <strong class="metric-val tabular" id="pm-out-dt">—</strong>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">B. Displacement (Δx, Δy)</span>
+                  <strong class="metric-val tabular"><span id="pm-out-dx">—</span>, <span id="pm-out-dy">—</span></strong>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">B. Euclidean Displacement ||Δp||</span>
+                  <strong class="metric-val tabular" id="pm-out-disp">—</strong>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">C. Velocity Components (v_x, v_y)</span>
+                  <strong class="metric-val tabular"><span id="pm-out-vx">—</span>, <span id="pm-out-vy">—</span></strong>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">C. Resultant Speed |v|</span>
+                  <strong class="metric-val tabular" id="pm-out-vmag">—</strong>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">D. Acceleration a = (v_t - v_{t-1})/Δt</span>
+                  <strong class="metric-val tabular" id="pm-out-accel">—</strong>
+                  <span class="meta-label" id="pm-out-decel-state">—</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">E. Trajectory Deviation (Δθ)</span>
+                  <strong class="metric-val tabular" id="pm-out-traj-dev">—</strong>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">F. Temporal Validation T_v = (N-1)/FPS</span>
+                  <strong class="metric-val tabular" id="pm-out-tv">—</strong>
+                  <span class="meta-label" id="pm-out-tval-ms">—</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">G. Total Latency (T_inf + T_val + T_comm)</span>
+                  <strong class="metric-val accent tabular" id="pm-out-ttotal">—</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface panel-card">
+              <div class="panel-head">
+                <h2>Detection Performance &amp; Error Rates</h2>
+                <span class="meta-label">Formulas H – I</span>
+              </div>
+              <div class="pm-results-grid">
+                <div class="metric-cell">
+                  <span class="metric-label">H. Detection Accuracy</span>
+                  <strong class="metric-val accent tabular" id="pm-out-acc">—</strong>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">H. Precision</span>
+                  <strong class="metric-val tabular" id="pm-out-prec">—</strong>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">H. Recall (Sensitivity)</span>
+                  <strong class="metric-val tabular" id="pm-out-rec">—</strong>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">H. F1-Score</span>
+                  <strong class="metric-val tabular" id="pm-out-f1">—</strong>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">I. False Positive Rate (FPR)</span>
+                  <strong class="metric-val tabular" id="pm-out-fpr">—</strong>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">Missed Accident Rate (FNR)</span>
+                  <strong class="metric-val tabular" id="pm-out-fnr">—</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface panel-card">
+              <div class="panel-head">
+                <h2>AURA-VISION 4-Tier Risk Fusion Output</h2>
+                <span class="tier-badge tier-normal" id="pm-out-tier">NORMAL_TRAFFIC</span>
+              </div>
+              <div class="risk-value-row">
+                <span class="risk-number tabular" id="pm-out-risk">0.0%</span>
+                <span class="meta-label tabular" id="pm-out-risk-components">S_IoU=0 · S_decel=0 · S_angle=0 · S_stop=0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -415,6 +649,7 @@
   </dialog>
 
   <script src="/static/js/browser_ai.js"></script>
+  <script src="/static/js/patent_portal.js"></script>
   <script src="/static/js/dashboard.js"></script>
 </body>
 </html>

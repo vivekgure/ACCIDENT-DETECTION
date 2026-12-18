@@ -1172,6 +1172,53 @@ main {
   color: var(--text-secondary);
 }
 
+/* --- Patent & Research Metrics Calculator Portal --- */
+.pm-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.pm-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-inline-size: 0;
+}
+
+.pm-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pm-check-field {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 18px;
+}
+
+.pm-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 1024px) {
+  .pm-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .pm-fields,
+  .pm-results-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* --- Responsive Breakpoints --- */
 @media (max-width: 1024px) {
   .workspace-grid {
