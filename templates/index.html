@@ -622,6 +622,383 @@
             </div>
           </div>
         </div>
+
+        <!-- ============================================================
+             COMPLETE PATENT & RESEARCH DOCUMENTATION DOSSIER
+             ============================================================ -->
+        <div class="surface panel-card dossier-shell">
+          <div class="panel-head incidents-head">
+            <div>
+              <h2>Technical Patent Research, Formulations &amp; Indian Patent Draft</h2>
+              <p class="panel-sub">Strictly distinguishes established algorithms, actual AURA-VISION implementation, measured CPU baselines, and illustrative/proposed evaluations.</p>
+            </div>
+            <div class="incident-actions">
+              <a href="/static/docs/aura_vision_patent_dossier.md" download="aura_vision_patent_dossier.md" class="btn btn-primary btn-sm">Download Dossier (.md)</a>
+              <button type="button" class="btn btn-secondary btn-sm" id="pm-btn-print">Print / Save PDF</button>
+            </div>
+          </div>
+
+          <div class="dossier-tabs" role="tablist" aria-label="Patent documentation sections">
+            <button type="button" class="pill-btn is-active" data-dossier="math" role="tab" aria-selected="true">1. Equations &amp; Examples</button>
+            <button type="button" class="pill-btn" data-dossier="arch" role="tab" aria-selected="false">2. Architecture &amp; Pseudocode</button>
+            <button type="button" class="pill-btn" data-dossier="eval" role="tab" aria-selected="false">3. Experimental Protocol</button>
+            <button type="button" class="pill-btn" data-dossier="india" role="tab" aria-selected="false">4. Indian Patentability &amp; Prior Art</button>
+            <button type="button" class="pill-btn" data-dossier="draft" role="tab" aria-selected="false">5. 13-Section Patent Draft &amp; Claims</button>
+          </div>
+
+          <!-- PANEL 1: MATHEMATICAL FORMULATIONS -->
+          <div class="dossier-panel is-active" id="dossier-math">
+            <div class="formula-grid">
+              <article class="formula-card">
+                <div class="formula-head">
+                  <h3>A. Frame Processing Time</h3>
+                  <span class="meta-chip">Measured Baseline</span>
+                </div>
+                <div class="formula-math">T_f = 1 / FPS</div>
+                <p class="formula-vars"><strong>Variables:</strong> FPS = frames processed per second; T_f = per-frame time budget (s or ms).</p>
+                <p class="formula-ex"><strong>Measured Example (YOLOv8n @ 640 px, CPU):</strong> FPS = 27.6 &rarr; T_f = 1 / 27.6 = 0.0362 s (<strong>36.23 ms</strong>). At 384 px (47.4 FPS): <strong>21.10 ms</strong>.</p>
+              </article>
+
+              <article class="formula-card">
+                <div class="formula-head">
+                  <h3>B. Vehicle Displacement</h3>
+                  <span class="meta-chip">Kinematics</span>
+                </div>
+                <div class="formula-math">&Delta;x = x_t &minus; x_{t&minus;1}, &nbsp; &Delta;y = y_t &minus; y_{t&minus;1}, &nbsp; ||&Delta;p|| = &radic;(&Delta;x&sup2; + &Delta;y&sup2;)</div>
+                <p class="formula-vars"><strong>Variables:</strong> (x_{t&minus;1}, y_{t&minus;1}) and (x_t, y_t) = bounding-box centroid pixel coordinates in consecutive frames.</p>
+                <p class="formula-ex"><strong>Worked Example:</strong> From (446, 270) to (461, 268) px: &Delta;x = +15.0 px, &Delta;y = &minus;2.0 px, ||&Delta;p|| = &radic;(225 + 4) = <strong>15.13 px</strong>.</p>
+              </article>
+
+              <article class="formula-card">
+                <div class="formula-head">
+                  <h3>C. Vehicle Velocity</h3>
+                  <span class="meta-chip">Uncalibrated px/s</span>
+                </div>
+                <div class="formula-math">v_x = (x_t &minus; x_{t&minus;1}) / &Delta;t, &nbsp; v_y = (y_t &minus; y_{t&minus;1}) / &Delta;t, &nbsp; |v| = &radic;(v_x&sup2; + v_y&sup2;)</div>
+                <p class="formula-vars"><strong>Variables:</strong> &Delta;t = 1 / FPS_stream. Reports px/s unless explicit camera calibration <code>PIXELS_PER_METER</code> converts to km/h.</p>
+                <p class="formula-ex"><strong>Worked Example (24 FPS, &Delta;t = 0.04167 s):</strong> v_x = 15 / 0.04167 = 360.0 px/s, v_y = &minus;48.0 px/s, |v| = <strong>363.2 px/s</strong>.</p>
+              </article>
+
+              <article class="formula-card">
+                <div class="formula-head">
+                  <h3>D. Vehicle Acceleration (Deceleration Shockwave)</h3>
+                  <span class="meta-chip">Measured Collision</span>
+                </div>
+                <div class="formula-math">a = (v_t &minus; v_{t&minus;1}) / &Delta;t</div>
+                <p class="formula-vars"><strong>Accident Role:</strong> Normal braking spreads deceleration smoothly; crashes dissipate kinetic energy in 1&ndash;3 frames (a &ll; 0). Requires <code>decel &gt; 2.5 px/frame</code> paired with contact/proximity.</p>
+                <p class="formula-ex"><strong>Observed (`sample_accident` Track #1, F34&rarr;F36):</strong> v_34 = 1026 px/s &rarr; v_36 = 386 px/s over &Delta;t = 2/24 = 0.0833 s &rarr; a = <strong>&minus;7680 px/s&sup2;</strong>.</p>
+              </article>
+
+              <article class="formula-card">
+                <div class="formula-head">
+                  <h3>E. Trajectory Deviation</h3>
+                  <span class="meta-chip">Angular Delta</span>
+                </div>
+                <div class="formula-math">&Delta;&theta;_t = min(|&theta;_obs &minus; &theta;_exp|, &nbsp; 360&deg; &minus; |&theta;_obs &minus; &theta;_exp|)</div>
+                <p class="formula-vars"><strong>Accident Role:</strong> Captures sudden swerving, side-impact deflection (&Delta;&theta; &gt; 45&deg;), and single-vehicle spin-outs (&Delta;&theta; &gt; 75&deg;).</p>
+                <p class="formula-ex"><strong>Worked Example:</strong> Expected heading 0&deg; (eastbound), post-impact observed heading 52&deg; &rarr; &Delta;&theta; = <strong>52.0&deg;</strong> (&gt; 45&deg; threshold).</p>
+              </article>
+
+              <article class="formula-card">
+                <div class="formula-head">
+                  <h3>F. Temporal Validation Window</h3>
+                  <span class="meta-chip">False-Alarm Filter</span>
+                </div>
+                <div class="formula-math">T_v = (N &minus; 1) / FPS</div>
+                <p class="formula-vars"><strong>False-Positive Reduction:</strong> Single-frame jitter or passing overlaps last 1&ndash;2 frames. Requiring N &ge; 3 consecutive anomaly frames rejects transient spikes before confirmation.</p>
+                <p class="formula-ex"><strong>Measured (`sample_accident`, N = 3, 24 FPS):</strong> F34 (SUSPECTED) &rarr; F36 (CONFIRMED): T_v = (3&minus;1)/24 = <strong>83.3 ms</strong> (72.5 ms at 27.6 FPS).</p>
+              </article>
+
+              <article class="formula-card">
+                <div class="formula-head">
+                  <h3>G. Total Accident Detection Latency</h3>
+                  <span class="meta-chip">End-to-End</span>
+                </div>
+                <div class="formula-math">T_total = T_inference + T_validation + T_communication</div>
+                <p class="formula-vars"><strong>Components:</strong> Neural inference time + N-frame temporal confirmation window + snapshot encoding &amp; alert dispatch delay.</p>
+                <p class="formula-ex"><strong>Calculation (640 px CPU):</strong> 36.3 ms + 72.5 ms + 12.0 ms (est. local write) = <strong>120.8 ms</strong> (&approx; 0.121 s).</p>
+              </article>
+
+              <article class="formula-card">
+                <div class="formula-head">
+                  <h3>H &amp; I. Accuracy, Precision, Recall, F1 &amp; FPR</h3>
+                  <span class="meta-chip">Illustrative Example</span>
+                </div>
+                <div class="formula-math">Acc = (TP+TN)/(TP+TN+FP+FN) &nbsp;|&nbsp; P = TP/(TP+FP) &nbsp;|&nbsp; R = TP/(TP+FN) &nbsp;|&nbsp; FPR = FP/(FP+TN)</div>
+                <p class="formula-vars"><strong>Normal-Traffic Evaluation:</strong> Run collision-free traffic queues, parallel lanes, and rider overlaps; confirmed alerts = FP, clean segments = TN.</p>
+                <p class="formula-ex"><strong>Illustrative 60-Clip Example (TP=18, TN=40, FP=1, FN=1):</strong> Acc = <strong>96.67%</strong>, P = <strong>94.74%</strong>, R = <strong>94.74%</strong>, F1 = <strong>94.74%</strong>, FPR = <strong>2.44%</strong>. <em>(Measured normal_traffic.mp4 120f: 0 FP.)</em></p>
+              </article>
+            </div>
+          </div>
+
+          <!-- PANEL 2: SYSTEM ARCHITECTURE & PSEUDOCODE -->
+          <div class="dossier-panel" id="dossier-arch">
+            <div class="arch-svg-wrap">
+              <h3>System Architecture &amp; 4-Tier Validation Flow</h3>
+              <svg viewBox="0 0 980 270" class="arch-diagram-svg" role="img" aria-label="AURA-VISION System Architecture and 4-Tier Temporal Validation Flowchart">
+                <rect x="0" y="0" width="980" height="270" rx="6" fill="#191D1C"/>
+                <!-- Pipeline Boxes Row 1 -->
+                <g font-family="ui-monospace, monospace" font-size="11" text-anchor="middle">
+                  <rect x="20" y="28" width="135" height="54" rx="4" fill="#252A29" stroke="#A3AAA4"/>
+                  <text x="87" y="51" fill="#F2F4EF">CCTV / Webcam</text>
+                  <text x="87" y="68" fill="#A3AAA4">&lt;= 960x540 Frame</text>
+
+                  <line x1="155" y1="55" x2="185" y2="55" stroke="#B7D83B" stroke-width="1.5"/>
+                  <rect x="185" y="28" width="150" height="54" rx="4" fill="#252A29" stroke="#B7D83B"/>
+                  <text x="260" y="51" fill="#B7D83B">YOLOv8n Detector</text>
+                  <text x="260" y="68" fill="#A3AAA4">640/480/384 · FP16/CPU</text>
+
+                  <line x1="335" y1="55" x2="365" y2="55" stroke="#B7D83B" stroke-width="1.5"/>
+                  <rect x="365" y="28" width="155" height="54" rx="4" fill="#252A29" stroke="#A3AAA4"/>
+                  <text x="442" y="51" fill="#F2F4EF">Dedup + ByteTrack</text>
+                  <text x="442" y="68" fill="#A3AAA4">Same-Class IoU &amp; IDs</text>
+
+                  <line x1="520" y1="55" x2="550" y2="55" stroke="#B7D83B" stroke-width="1.5"/>
+                  <rect x="550" y="28" width="175" height="54" rx="4" fill="#252A29" stroke="#A3AAA4"/>
+                  <text x="637" y="51" fill="#F2F4EF">VehicleState Kinematics</text>
+                  <text x="637" y="68" fill="#A3AAA4">v, decel, &Delta;&theta;, stopped</text>
+
+                  <line x1="725" y1="55" x2="755" y2="55" stroke="#B7D83B" stroke-width="1.5"/>
+                  <rect x="755" y="28" width="205" height="54" rx="4" fill="#252A29" stroke="#B7D83B"/>
+                  <text x="857" y="51" fill="#B7D83B">Decoupling &amp; Queue Filter</text>
+                  <text x="857" y="68" fill="#A3AAA4">Overlap needs Impact Gate</text>
+
+                  <!-- Connector down to Row 2 -->
+                  <path d="M857 82 L857 115 L140 115 L140 140" fill="none" stroke="#B7D83B" stroke-width="1.5"/>
+
+                  <!-- Row 2: Temporal & 4-Tier -->
+                  <rect x="20" y="140" width="240" height="58" rx="4" fill="#252A29" stroke="#A3AAA4"/>
+                  <text x="140" y="164" fill="#F2F4EF">4-Factor Fusion &amp; EMA Risk</text>
+                  <text x="140" y="182" fill="#A3AAA4">0.30 IoU + 0.30 Dec + 0.25 Ang + 0.15 Stop</text>
+
+                  <line x1="260" y1="169" x2="295" y2="169" stroke="#B7D83B" stroke-width="1.5"/>
+                  <rect x="295" y="140" width="205" height="58" rx="4" fill="#252A29" stroke="#B7D83B"/>
+                  <text x="397" y="164" fill="#B7D83B">Temporal Validator</text>
+                  <text x="397" y="182" fill="#A3AAA4">Require N &ge; 3 Anomaly Frames</text>
+
+                  <!-- 4 Tier Outputs -->
+                  <line x1="500" y1="169" x2="535" y2="169" stroke="#B7D83B" stroke-width="1.5"/>
+                  <rect x="535" y="118" width="195" height="32" rx="4" fill="#252A29" stroke="#B7D83B"/>
+                  <text x="632" y="138" fill="#B7D83B">NORMAL_TRAFFIC (&lt;35%)</text>
+
+                  <rect x="750" y="118" width="210" height="32" rx="4" fill="#252A29" stroke="#E5A93B"/>
+                  <text x="855" y="138" fill="#E5A93B">COLLISION_RISK (35&ndash;59%)</text>
+
+                  <rect x="535" y="164" width="195" height="32" rx="4" fill="#252A29" stroke="#E05252"/>
+                  <text x="632" y="184" fill="#E05252">SUSPECTED (60&ndash;79% / N&lt;3)</text>
+
+                  <rect x="750" y="164" width="210" height="32" rx="4" fill="#252A29" stroke="#E05252"/>
+                  <text x="855" y="184" fill="#E05252">CONFIRMED (&ge;80% &amp; N&ge;3)</text>
+
+                  <text x="750" y="232" fill="#A3AAA4">Outputs: MJPEG Stream · Snapshot JPEG · JSON/CSV Forensic Log</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="code-block-wrap">
+              <h3>Algorithm 1: AURA-VISION Multi-Frame Kinematic Accident Validation Pseudocode</h3>
+              <pre class="code-pre"><code>INPUT:  Video frame F_t, index t, tracker state T, risk threshold tau
+OUTPUT: Tier label L_t, smoothed risk R_t, alert flag A_t
+
+1.  D_t &lt;- YOLOv8n_Track(F_t, tracker=ByteTrack, conf=0.25, iou=0.45)
+2.  D_t &lt;- DeduplicateSameClass(D_t, iou_thresh=0.72)
+3.  T   &lt;- UpdateKinematics(T, D_t)        // v, smoothed_speed, decel, heading_delta, is_stopped
+4.  raw_max &lt;- 0; hazard_ids &lt;- []
+5.  FOR each pair (u, v) of confirmed tracks (hits &gt;= 2) in T:
+6.      IF (u.class == person AND v.class == person) CONTINUE
+7.      IF IsRiderOrOccupant(u, v) OR IsParallelQueue(u, v) CONTINUE
+8.      Compute IoU, closing_speed, S_iou, S_decel, S_angle, S_stop
+9.      IF (S_iou == 0 AND S_decel == 0) CONTINUE
+10.     has_impact &lt;- (S_decel &gt; 20 OR S_stop &gt; 50 OR S_angle &gt; 30)
+11.     IF ((S_iou &gt;= 80 OR IoU &gt;= 0.12) AND has_impact):
+12.         r_uv &lt;- max(82, 0.35*S_iou + 0.35*S_decel + 0.15*S_angle + 0.15*S_stop)
+13.     ELSE:
+14.         r_uv &lt;- 0.30*S_iou + 0.30*S_decel + 0.25*S_angle + 0.15*S_stop
+15.     IF r_uv &gt; raw_max: raw_max &lt;- r_uv; hazard_ids &lt;- [u.id, v.id]
+16. FOR each single vehicle v in T (frame_count &gt;= 4):
+17.     Evaluate barrier crash (speed 11-&gt;0 px/f) or spin (&gt; 75 deg) -&gt; update raw_max
+18. IF raw_max &gt;= 35: consec &lt;- consec + 1 ELSE consec &lt;- max(0, consec - 1)
+19. R_t &lt;- SmoothRiskEMA(R_{t-1}, raw_max)
+20. IF (R_t &gt;= 80 AND consec &gt;= 3): L_t &lt;- CONFIRMED_ACCIDENT; A_t &lt;- True
+21. ELSE IF (R_t &gt;= 60):            L_t &lt;- SUSPECTED_ACCIDENT; A_t &lt;- True
+22. ELSE IF (R_t &gt;= 35):            L_t &lt;- COLLISION_RISK;     A_t &lt;- (R_t &gt;= tau)
+23. ELSE:                           L_t &lt;- NORMAL_TRAFFIC;     A_t &lt;- False
+24. IF A_t AND R_t &gt;= tau: RecordOrUpdateSnapshot(F_t, L_t, R_t, hazard_ids)
+25. RETURN (L_t, R_t, A_t)</code></pre>
+            </div>
+          </div>
+
+          <!-- PANEL 3: EXPERIMENTAL PROTOCOL & MEASURED BASELINES -->
+          <div class="dossier-panel" id="dossier-eval">
+            <h3>Measured Local Benchmarks (Observed on CPU Fallback: torch 2.13.0+cpu)</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Model &amp; Mode</th>
+                    <th scope="col">Resolution</th>
+                    <th scope="col">Mean Latency</th>
+                    <th scope="col">Measured FPS</th>
+                    <th scope="col">Detections (15f)</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>YOLOv8n (Primary)</td>
+                    <td class="tabular">640 px</td>
+                    <td class="tabular">36.3 ms</td>
+                    <td class="tabular">27.6 FPS</td>
+                    <td class="tabular">24</td>
+                    <td>Measured (`test_pipeline.py`)</td>
+                  </tr>
+                  <tr>
+                    <td>YOLOv8n (Fast)</td>
+                    <td class="tabular">480 px</td>
+                    <td class="tabular">25.0 ms</td>
+                    <td class="tabular">40.0 FPS</td>
+                    <td class="tabular">30</td>
+                    <td>Measured (`test_pipeline.py`)</td>
+                  </tr>
+                  <tr>
+                    <td>YOLOv8n (Performance)</td>
+                    <td class="tabular">384 px</td>
+                    <td class="tabular">21.1 ms</td>
+                    <td class="tabular">47.4 FPS</td>
+                    <td class="tabular">38</td>
+                    <td>Measured (`test_pipeline.py`)</td>
+                  </tr>
+                  <tr>
+                    <td>YOLO26n (Alternative)</td>
+                    <td class="tabular">640 px</td>
+                    <td class="tabular">37.0 ms</td>
+                    <td class="tabular">27.1 FPS</td>
+                    <td class="tabular">4</td>
+                    <td>Measured (`test_pipeline.py`)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="dossier-subhead">8-Part Experimental Evaluation Framework (Proposed Multi-Dataset Protocol)</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Dimension</th>
+                    <th scope="col">Measurement Protocol &amp; Target Benchmarks</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="tabular">1</td><td>Average FPS</td><td>End-to-end loop rate over &ge; 1,000 frames at 640, 480, and 384 px.</td></tr>
+                  <tr><td class="tabular">2</td><td>Detection Latency</td><td>Impact onset frame f_impact to confirmed frame f_confirmed: (f_confirmed &minus; f_impact)/FPS + T_inf + T_comm.</td></tr>
+                  <tr><td class="tabular">3</td><td>Vehicle Detection Accuracy</td><td>Per-class mAP@0.50 &amp; mAP@0.50:0.95 across car, motorcycle, bus, truck, bicycle, person (+ custom scooter / auto-rickshaw).</td></tr>
+                  <tr><td class="tabular">4</td><td>False-Positive Rate (FPR)</td><td>&ge; 100 collision-free CCTV clips (queues, parallel flow, rider overlaps, shadows) &rarr; FP / (FP + TN) &times; 100.</td></tr>
+                  <tr><td class="tabular">5</td><td>Missed Accident Rate (FNR)</td><td>&ge; 100 crash clips (rear-end, T-bone, head-on, pedestrian, solo spin) &rarr; FN / (FN + TP) &times; 100.</td></tr>
+                  <tr><td class="tabular">6</td><td>Tracking Consistency</td><td>MOTA, IDF1, and ID Switches (IDSW) under partial occlusion.</td></tr>
+                  <tr><td class="tabular">7</td><td>Lighting Conditions</td><td>Stratified Precision/Recall/FPR across Daylight, Dusk/Glare, Nighttime, and Rain/Fog.</td></tr>
+                  <tr><td class="tabular">8</td><td>Hardware Matrix</td><td>CPU-only (Core i7 HX), Laptop GPU (RTX 4050 6 GB FP16), and Edge AI (Jetson Orin Nano).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PANEL 4: INDIAN PATENTABILITY & PRIOR ART -->
+          <div class="dossier-panel" id="dossier-india">
+            <div class="formula-grid">
+              <article class="formula-card">
+                <h3>Indian Patents Act, 1970 &amp; CRI Guidelines (2025)</h3>
+                <ul class="dossier-list">
+                  <li><strong>Novelty &amp; Inventive Step (s.2(1)(j), s.2(1)(ja)):</strong> Combining off-the-shelf YOLOv8n + ByteTrack + basic deceleration alone is obvious. Defensibility rests on the <em>kinematic-spatial decoupling gate</em>, <em>rider/parallel-queue semantic filters</em>, and <em>4-tier N-frame escalation state machine</em>.</li>
+                  <li><strong>Section 3(k) &amp; Technical Effect:</strong> Under Revised CRI Guidelines 2025 and <em>Ferid Allani</em>, AI software escapes Section 3(k) exclusion when claims yield a tangible <strong>technical effect</strong> (hardware-adaptive FP16/CPU OOM control, shared producer-consumer inference pooling, and reduced false emergency dispatches).</li>
+                  <li><strong>Sufficiency of Disclosure:</strong> Must disclose concrete thresholds, tracker states, and hardware memory handling rather than generic "AI model" black boxes.</li>
+                </ul>
+              </article>
+
+              <article class="formula-card">
+                <h3>Filing Strategy &amp; IP India Fee Tier (Student / Startup / Institute)</h3>
+                <ul class="dossier-list">
+                  <li><strong>Provisional First (Recommended):</strong> File Form 1 + Provisional Specification (<strong>&#8377;1,600</strong> e-filing) <em>before</em> publishing a paper or public demo to lock priority date.</li>
+                  <li><strong>Complete Specification:</strong> File within 12 months (<strong>&#8377;0</strong> base fee up to 30 pages / 10 claims) after completing real-world CADP/DADA evaluation and optional homography calibration.</li>
+                  <li><strong>Examination Fees:</strong> Early Publication Form 9 (&#8377;2,500 optional); Request for Examination Form 18 (&#8377;4,000 within 31 months) or Expedited Form 18A (&#8377;8,000).</li>
+                </ul>
+              </article>
+            </div>
+
+            <h3 class="dossier-subhead">Prior-Art Comparison Matrix</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Prior Art</th>
+                    <th scope="col">Core Mechanism</th>
+                    <th scope="col">Gap Addressed by AURA-VISION</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>US20130204515A1</td>
+                    <td>Camera tracking + sudden acceleration/deceleration &amp; proximity</td>
+                    <td>Lacks lightweight multi-class DL, rider-occupant filtering, and 4-tier N-frame escalation</td>
+                  </tr>
+                  <tr>
+                    <td>US7348895B2</td>
+                    <td>Early automated traffic video buffer &amp; event trigger</td>
+                    <td>No persistent ByteTrack kinematics or multi-factor collision scoring</td>
+                  </tr>
+                  <tr>
+                    <td>CN118658297A</td>
+                    <td>Real-time visual recognition for traffic accidents</td>
+                    <td>Does not disclose kinematic-spatial decoupling or shared-buffer CUDA/CPU fallback</td>
+                  </tr>
+                  <tr>
+                    <td>MDPI (Nov 2026)</td>
+                    <td>YOLOv3 + ByteTrack pre-stop speed scoring</td>
+                    <td>AURA-VISION fuses 4 weighted factors + angular deflection + rider/parallel-queue filters</td>
+                  </tr>
+                  <tr>
+                    <td>PLOS ONE (Oct 2026)</td>
+                    <td>Adaptive YOLOv9 + DeepSORT + IoT</td>
+                    <td>Heavy Re-ID/backbone vs. edge-ready YOLOv8n + ByteTrack + OOM CPU fallback</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PANEL 5: 13-SECTION PATENT SPECIFICATION DRAFT & CLAIMS -->
+          <div class="dossier-panel" id="dossier-draft">
+            <div class="draft-sections">
+              <article class="draft-block">
+                <h3>1. Title of Invention</h3>
+                <p>SYSTEM AND METHOD FOR REAL-TIME ROAD ACCIDENT DETECTION USING KINEMATIC-SPATIAL DECOUPLING AND MULTI-FRAME TEMPORAL VALIDATION</p>
+              </article>
+              <article class="draft-block">
+                <h3>2. Abstract</h3>
+                <p>A real-time road-user monitoring and vehicle accident detection system and method are disclosed. Traffic video frames are processed by a lightweight neural detector (YOLOv8n) with same-class duplicate suppression and tracked via ByteTrack to maintain velocity, deceleration shockwave, heading deflection, and post-impact stoppage vectors. Pairwise interactions pass through a kinematic-spatial decoupling gate and semantic rider/queue filters, driving a four-tier temporal state machine (Normal Traffic, Collision Risk, Suspected Accident, Confirmed Accident) requiring N consecutive anomaly frames before capturing forensic snapshots and dispatching incident reports.</p>
+              </article>
+              <article class="draft-block">
+                <h3>3&ndash;7. Field, Background, Problem, Objectives &amp; Summary</h3>
+                <p><strong>Field:</strong> Intelligent Transportation Systems (ITS) and edge computer-vision surveillance. <strong>Problem:</strong> Heavy models drop frames on edge hardware while naive overlap/single-frame detectors trigger false alarms during pass-bys, queues, and rider overlaps. <strong>Summary:</strong> Combines a single-pipeline producer-consumer frame engine, CUDA FP16 / CPU OOM fallback, dynamic custom-class alias mapping, kinematic-spatial decoupling, and N-frame temporal confirmation.</p>
+              </article>
+              <article class="draft-block">
+                <h3>8&ndash;12. Detailed Description, Math, Architecture, Flowchart &amp; Validation</h3>
+                <p>Full technical enablement (Equations A&ndash;I, 4-factor risk formulation, Architecture &amp; Process Flowchart, Algorithm 1 pseudocode, and measured local baselines vs. 8-part dataset validation protocol) is included in Tabs 1&ndash;3 and in the downloadable <code>aura_vision_patent_dossier.md</code> specification.</p>
+              </article>
+              <article class="draft-block">
+                <h3>13. Draft Patent Claims (Section 3(k) Technical-Effect Structured)</h3>
+                <ol class="dossier-list">
+                  <li><strong>Claim 1 (System):</strong> A real-time road-incident detection system comprising a video capture interface and a single-pipeline background processor configured to execute lightweight neural object detection with CUDA FP16-to-CPU memory-fallback, suppress duplicate same-class boxes, assign persistent tracking IDs, compute per-track velocity/deceleration/heading/stoppage vectors, apply a kinematic-spatial decoupling gate blocking non-impact box overlaps from triggering alerts, and operate a 4-tier temporal state machine requiring N consecutive anomaly frames before writing consolidated snapshots to storage.</li>
+                  <li><strong>Claim 2 (Dependent — Rider &amp; Queue Filters):</strong> The system of Claim 1, rejecting pedestrian-two-wheeler overlaps within a proximity envelope and parallel vehicle queues with aligned headings and sub-threshold deceleration.</li>
+                  <li><strong>Claim 3 (Dependent — Producer-Consumer Streaming):</strong> The system of Claim 1, encoding each annotated frame once into a condition-synchronized shared buffer for concurrent HTTP clients without duplicating inference.</li>
+                  <li><strong>Claim 4 (Dependent — Custom Class Mapping):</strong> The system of Claim 1, inspecting model class metadata against canonical road-user aliases to distinguish three-wheelers and scooters from cars.</li>
+                  <li><strong>Claim 5 (Method):</strong> A computer-implemented method executed on a surveillance computing device performing the detection, decoupling, filtering, and N-frame confirmation transitions of Claims 1&ndash;4.</li>
+                </ol>
+              </article>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>

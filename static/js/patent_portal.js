@@ -18,7 +18,30 @@
     const btnExportJson = document.getElementById("pm-btn-export-json");
     const btnExportCsv = document.getElementById("pm-btn-export-csv");
     const btnExportMd = document.getElementById("pm-btn-export-md");
+    const btnPrint = document.getElementById("pm-btn-print");
     const statusNote = document.getElementById("pm-status-note");
+    const dossierTabs = document.querySelectorAll("[data-dossier]");
+    const dossierPanels = document.querySelectorAll(".dossier-panel");
+
+    dossierTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.dossier;
+        dossierTabs.forEach((t) => {
+          const active = t.dataset.dossier === target;
+          t.classList.toggle("is-active", active);
+          t.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        dossierPanels.forEach((p) => {
+          p.classList.toggle("is-active", p.id === `dossier-${target}`);
+        });
+      });
+    });
+
+    if (btnPrint) {
+      btnPrint.addEventListener("click", () => {
+        window.print();
+      });
+    }
 
     // Input fields
     const inputs = {

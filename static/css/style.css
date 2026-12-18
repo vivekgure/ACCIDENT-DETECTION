@@ -1206,8 +1206,142 @@ main {
   gap: 10px;
 }
 
+/* --- Patent Research Dossier Section --- */
+.dossier-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dossier-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.dossier-panel {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dossier-panel.is-active {
+  display: flex;
+}
+
+.formula-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.formula-card,
+.draft-block {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.formula-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.formula-card h3,
+.draft-block h3,
+.dossier-subhead,
+.arch-svg-wrap h3,
+.code-block-wrap h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dossier-subhead {
+  margin-top: 6px;
+}
+
+.formula-math {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  overflow-x: auto;
+}
+
+.formula-vars,
+.formula-ex,
+.draft-block p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.formula-ex strong,
+.formula-vars strong {
+  color: var(--text-primary);
+}
+
+.arch-svg-wrap,
+.code-block-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.arch-diagram-svg {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.code-pre {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-primary);
+  overflow-x: auto;
+}
+
+.dossier-list {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.dossier-list strong {
+  color: var(--text-primary);
+}
+
+.draft-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 @media (max-width: 1024px) {
-  .pm-grid {
+  .pm-grid,
+  .formula-grid {
     grid-template-columns: 1fr;
   }
 }
